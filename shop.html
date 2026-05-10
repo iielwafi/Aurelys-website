@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurelys Shop</title>
+<link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="ui-upgrade.css">
+</head>
+
+<body>
+<header class="shop-header">
+  <a href="index.html" class="brand">
+    <img src="assets/logo.png" alt="Aurelys">
+  </a>
+
+  <nav>
+    <a href="index.html"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>Home</a>
+    <a href="shop.html" class="active"><svg class="icon" viewBox="0 0 24 24"><path d="M6 2l1.5 4h9L18 2"/><path d="M3 6h18l-2 15H5L3 6z"/><path d="M9 11h6"/></svg>Shop</a>
+    <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact</a>
+  </nav>
+
+  <div class="header-actions">
+    <button id="lang-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h10"/><path d="M9 3v2"/><path d="M5 9c2 4 5 6 9 7"/><path d="M13 5c-1 5-4 9-8 11"/><path d="M15 20l4-9 4 9"/><path d="M17 16h4"/></svg>EN</button>
+    <button id="cur-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 6.5C15.5 5.3 13.7 5 12 5c-3 0-5 1.4-5 3.5S9 12 12 12s5 1.3 5 3.5S15 19 12 19c-2.1 0-4-.6-5.5-2"/></svg>$</button>
+    <button id="mode-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M21 14.5A8 8 0 0 1 9.5 3 8.5 8.5 0 1 0 21 14.5z"/></svg>Moon</button>
+    <button class="cart-button" id="cart-toggle"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6h15l-2 9H8L6 3H3"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Cart <span id="cart-count">0</span></button>
+  </div>
+</header>
+
+<aside id="cart-box">
+  <h3>Your Cart</h3>
+  <div id="cart-items"></div>
+  <button class="checkout-btn" onclick="goCheckout()">Checkout</button>
+</aside>
+
+<main class="shop-page">
+  <section class="shop-hero">
+    <div class="shop-copy">
+      <p>Aurelys marketplace</p>
+      <h1>Shop Beauty Products</h1>
+      <span>Curated tools, skincare, and kits selected for a refined glow routine.</span>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <strong id="hero-products">0</strong>
+        <span>Products</span>
+      </div>
+      <div>
+        <strong id="hero-categories">0</strong>
+        <span>Categories</span>
+      </div>
+      <div>
+        <strong id="hero-rating">0.0</strong>
+        <span>Avg rating</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="category-strip" id="category-strip"></section>
+
+  <section class="shop-layout">
+    <aside class="filters">
+      <div class="filter-head">
+        <h2>Filters</h2>
+        <span id="result-count">0 products</span>
+      </div>
+
+      <label for="search">Search</label>
+      <div class="search-field">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="search" placeholder="Search products">
+      </div>
+
+      <label for="category">Category</label>
+      <select id="category">
+        <option value="all">All categories</option>
+      </select>
+
+      <label for="sort">Sort</label>
+      <select id="sort">
+        <option value="featured">Featured</option>
+        <option value="price-low">Price low to high</option>
+        <option value="price-high">Price high to low</option>
+        <option value="rating">Top rated</option>
+      </select>
+
+      <label for="min-rating">Minimum rating</label>
+      <select id="min-rating">
+        <option value="0">Any rating</option>
+        <option value="4">4 stars and up</option>
+        <option value="4.5">4.5 stars and up</option>
+      </select>
+    </aside>
+
+    <section class="product-area">
+      <div class="toolbar">
+        <div>
+          <span id="toolbar-text">All products</span>
+          <small id="toolbar-subtitle">Fresh picks for you</small>
+        </div>
+        <div class="toolbar-actions">
+          <button class="view-btn active" data-view="grid" title="Grid view">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h7v7H4z"/><path d="M13 4h7v7h-7z"/><path d="M4 13h7v7H4z"/><path d="M13 13h7v7h-7z"/></svg>
+          </button>
+          <button class="view-btn" data-view="compact" title="Compact view">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+          </button>
+          <button id="clear-filters">Clear</button>
+        </div>
+      </div>
+      <div class="shop-grid" id="shop-grid"></div>
+    </section>
+  </section>
+</main>
+
+<script src="shop.js"></script>
+</body>
+</html>

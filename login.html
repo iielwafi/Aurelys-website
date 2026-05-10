@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurelys Admin</title>
+<link rel="stylesheet" href="ui-upgrade.css">
+
+<style>
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:#0f0f11;
+  color:white;
+  font-family:sans-serif;
+}
+
+.box{
+  background:#1c1c22;
+  padding:30px;
+  border-radius:15px;
+  width:min(100%, 340px);
+  text-align:center;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  border:none;
+  border-radius:8px;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:#ff4d4d;
+  color:white;
+  cursor:pointer;
+}
+
+@media(max-width:420px){
+  .box{
+    padding:24px 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Aurelys Admin</h2>
+
+  <input id="email" placeholder="Email">
+  <input id="pass" type="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+</div>
+
+<script>
+const loginText = {
+  en:{ title:"Aurelys Admin", email:"Email", pass:"Password", button:"Login", wrong:"Wrong credentials", error:"Login service unavailable" },
+  fr:{ title:"Admin Aurelys", email:"Email", pass:"Mot de passe", button:"Connexion", wrong:"Identifiants incorrects", error:"Service de connexion indisponible" }
+};
+let loginLang = localStorage.getItem("lang") || "en";
+document.querySelector(".box h2").innerText = loginText[loginLang].title;
+document.getElementById("email").placeholder = loginText[loginLang].email;
+document.getElementById("pass").placeholder = loginText[loginLang].pass;
+document.querySelector(".box button").innerText = loginText[loginLang].button;
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const pass = document.getElementById("pass").value;
+  const button = document.querySelector(".box button");
+
+  button.disabled = true;
+
+  try {
+    const response = await fetch("/.netlify/functions/admin-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password: pass })
+    });
+    const result = await response.json();
+
+    if(response.ok && result.ok){
+      localStorage.setItem("isAdmin","true");
+      window.location.href = "admin.html";
+      return;
+    }
+
+    alert(loginText[loginLang].wrong);
+  } catch (error) {
+    alert(loginText[loginLang].error);
+  } finally {
+    button.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

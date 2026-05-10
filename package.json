@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "build": "echo \"Static site ready\""
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.11"
+  }
+}

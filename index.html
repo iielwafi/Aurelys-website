@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelys</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui-upgrade.css">
+</head>
+
+<body>
+<div id="loader">
+  <img src="assets/logo.png" style="height:60px;">
+</div>
+<header>
+  <img src="assets/logo.png" class="logo header-logo">
+
+  <nav>
+    <a href="index.html"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>Home</a>
+    <a href="shop.html"><svg class="icon" viewBox="0 0 24 24"><path d="M6 2l1.5 4h9L18 2"/><path d="M3 6h18l-2 15H5L3 6z"/><path d="M9 11h6"/></svg>Shop</a>
+    <a href="#"><svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact</a>
+  </nav>
+  <div class="actions">
+
+  <!-- Language -->
+  <button id="lang-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h10"/><path d="M9 3v2"/><path d="M5 9c2 4 5 6 9 7"/><path d="M13 5c-1 5-4 9-8 11"/><path d="M15 20l4-9 4 9"/><path d="M17 16h4"/></svg>EN</button>
+
+  <!-- Currency -->
+  <button id="cur-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 6.5C15.5 5.3 13.7 5 12 5c-3 0-5 1.4-5 3.5S9 12 12 12s5 1.3 5 3.5S15 19 12 19c-2.1 0-4-.6-5.5-2"/></svg>$</button>
+
+  <!-- Mode -->
+  <button id="mode-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M21 14.5A8 8 0 0 1 9.5 3 8.5 8.5 0 1 0 21 14.5z"/></svg>Moon</button>
+
+</div>
+
+  <input type="text" placeholder="Search..." id="search">
+<div class="cart-icon">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M6 6h15l-2 9H8L6 3H3"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+  Cart <span id="cart-count">0</span>
+</div>
+<div id="cart-box">
+
+ <h3 id="cart-title">Your Cart</h3>
+
+  <div id="cart-items"></div>
+
+  <div class="cart-footer">
+    
+    <button class="checkout-btn" onclick="goCheckout()">Checkout</button>
+  </div>
+
+  
+
+</div>
+</header>
+<section class="hero">
+
+  <video autoplay muted loop playsinline class="hero-video">
+ <source src="video/video.mp4" type="video/mp4">
+  </video>
+
+  <div class="overlay"></div>
+
+  <div class="hero-content">
+    <span class="hero-badge">Luxury beauty tools</span>
+    <img src="assets/logo.png" class="logo hero-logo">
+    <h1>Redefine Beauty</h1>
+    <p>Luxury tools for next generation glow</p>
+    <div class="hero-actions">
+      <button onclick="window.location.href='shop.html'">Shop Now</button>
+      <a href="#products">Explore Products</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong id="home-product-count">0</strong><span>Products</span></div>
+      <div><strong>4.8</strong><span>Average Rating</span></div>
+      <div><strong>24h</strong><span>Fast Support</span></div>
+    </div>
+  </div>
+
+</section>
+
+<section class="promise-strip">
+  <div>
+    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-5"/></svg>
+    <span>Secure checkout</span>
+  </div>
+  <div>
+    <svg class="icon" viewBox="0 0 24 24"><path d="M3 7h11v10H3z"/><path d="M14 11h4l3 3v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+    <span>Fast delivery</span>
+  </div>
+  <div>
+    <svg class="icon" viewBox="0 0 24 24"><path d="M20 7l-8 10-4-4-4 4"/><path d="M14 7h6v6"/></svg>
+    <span>Premium quality</span>
+  </div>
+</section>
+
+<section class="home-section featured-section">
+  <div class="section-head">
+    <div>
+      <p>Featured collection</p>
+      <h2>Glow-ready essentials</h2>
+    </div>
+    <a href="shop.html">View all products</a>
+  </div>
+  <div id="products"></div>
+</section>
+
+<section class="brand-story">
+  <div>
+    <p>Designed for daily rituals</p>
+    <h2>Beauty tools that feel refined, useful, and easy to love.</h2>
+  </div>
+  <div class="story-grid">
+    <article>
+      <strong>01</strong>
+      <h3>Curated Range</h3>
+      <p>Every product is presented with clear details, rating, stock, and customer feedback.</p>
+    </article>
+    <article>
+      <strong>02</strong>
+      <h3>Real Reviews</h3>
+      <p>Product pages let clients add ratings and share their experience directly.</p>
+    </article>
+    <article>
+      <strong>03</strong>
+      <h3>Stripe Checkout</h3>
+      <p>Orders are confirmed after Stripe success and then appear in the admin dashboard.</p>
+    </article>
+  </div>
+</section>
+
+<section class="reviews">
+
+  <h2 class="reviews-title">What Our Clients Say</h2>
+
+  <div class="reviews-slider">
+    <div class="reviews-track">
+
+      <div class="review-card" data-text="Amazing quality, my skin feels incredible 😍">
+        <div class="user">
+          <img src="https://randomuser.me/api/portraits/women/44.jpg">
+          <div>
+            <h4>Sarah M.</h4>
+            <span>Verified Client</span>
+          </div>
+        </div>
+        <p>"Amazing quality..."</p>
+        <div class="stars">★★★★★</div>
+      </div>
+
+      <div class="review-card" data-text="Best beauty products I've ever used!">
+        <div class="user">
+          <img src="https://randomuser.me/api/portraits/women/65.jpg">
+          <div>
+            <h4>Emma L.</h4>
+            <span>Beauty Lover</span>
+          </div>
+        </div>
+        <p>"Best beauty products..."</p>
+        <div class="stars">★★★★★</div>
+      </div>
+
+      <div class="review-card" data-text="Luxury feeling, worth every dollar 💎">
+        <div class="user">
+          <img src="https://randomuser.me/api/portraits/women/12.jpg">
+          <div>
+            <h4>Nina K.</h4>
+            <span>Premium Member</span>
+          </div>
+        </div>
+        <p>"Luxury feeling..."</p>
+        <div class="stars">★★★★★</div>
+      </div>
+
+      <!-- duplicate -->
+      <div class="review-card" data-text="Amazing quality, my skin feels incredible 😍">
+        <div class="user">
+          <img src="https://randomuser.me/api/portraits/women/44.jpg">
+          <div>
+            <h4>Sarah M.</h4>
+            <span>Verified Client</span>
+          </div>
+        </div>
+        <p>"Amazing quality..."</p>
+        <div class="stars">★★★★★</div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<!-- POPUP -->
+<div id="review-popup">
+  <div class="popup-content">
+    <p id="popup-text"></p>
+  
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div>
+    <img src="assets/logo.png" alt="Aurelys">
+    <span>Luxury tools for next generation glow</span>
+  </div>
+  <a href="login.html" class="copyright-link">© 2026 Aurelys. All rights reserved.</a>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
