@@ -1,10 +1,12 @@
-import { getStore } from "@netlify/blobs";
+import { connectLambda, getStore } from "@netlify/blobs";
 
 const defaultProducts = [
   { name:{en:"Glow Brush", fr:"Brosse Glow"}, price:1, img:"https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=400", description:"Soft facial brush for daily cleansing and glow prep.", category:"Tools", rating:4.7, reviews:124, stock:18 },
   { name:{en:"Skin Cream", fr:"Creme peau"}, price:29, img:"https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400", description:"Hydrating cream with a smooth luxury finish.", category:"Skincare", rating:4.5, reviews:89, stock:25 },
   { name:{en:"Beauty Kit", fr:"Kit beaute"}, price:69, img:"https://images.unsplash.com/photo-1612817288484-6f916006741a?w=400", description:"Complete beauty kit for a polished daily routine.", category:"Kits", rating:4.8, reviews:156, stock:10 }
 ];
+
+let memoryProducts = null;
 
 function normalizeProduct(product){
   return {
@@ -37,7 +39,46 @@ function json(statusCode, body){
   };
 }
 
-function openProductsStore(){
+function openProductsStore(event){
+  try {
+    if(event.blobs){
+      connectLambda(event);
+    }
+
+    const siteID =
+      process.env.BLOBS_SITE_ID ||
+      process.env.NETLIFY_SITE_ID ||
+      process.env.SITE_ID;
+
+    const token =
+      process.env.BLOBS_TOKEN ||
+      process.env.NETLIFY_AUTH_TOKEN ||
+      process.env.NETLIFY_API_TOKEN;
+
+    if(siteID && token){
+      return getStore({ name:"aurelys-products", siteID, token });
+    }
+
+    return getStore("aurelys-products");
+  } catch (error) {
+    if(isMissingBlobsConfig(error)){
+      console.warn("Netlify Blobs is not configured; using temporary products fallback.");
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+function isMissingBlobsConfig(error){
+  return /not been configured to use Netlify Blobs|siteID, token/i.test(error?.message || "");
+}
+
+function readFallbackProducts(){
+  return Array.isArray(memoryProducts) ? memoryProducts : defaultProducts;
+}
+
+function envDiagnostics(event){
   const siteID =
     process.env.BLOBS_SITE_ID ||
     process.env.NETLIFY_SITE_ID ||
@@ -48,15 +89,9 @@ function openProductsStore(){
     process.env.NETLIFY_AUTH_TOKEN ||
     process.env.NETLIFY_API_TOKEN;
 
-  if(siteID && token){
-    return getStore("aurelys-products", { siteID, token });
-  }
-
-  return getStore("aurelys-products");
-}
-
-function envDiagnostics(){
   return {
+    hasLambdaBlobs: Boolean(event?.blobs),
+    hasNETLIFY_BLOBS_CONTEXT: Boolean(process.env.NETLIFY_BLOBS_CONTEXT),
     hasBLOBS_SITE_ID: Boolean(process.env.BLOBS_SITE_ID),
     hasBLOBS_TOKEN: Boolean(process.env.BLOBS_TOKEN),
     hasNETLIFY_SITE_ID: Boolean(process.env.NETLIFY_SITE_ID),
@@ -69,16 +104,16 @@ function envDiagnostics(){
 export async function handler(event){
   try {
     if(event.queryStringParameters?.debug === "1"){
-      return json(200, { ok:true, env: envDiagnostics() });
+      return json(200, { ok:true, env: envDiagnostics(event) });
     }
 
-    const store = openProductsStore();
-
     if(event.httpMethod === "GET"){
-      const stored = await store.get("products", { type:"json" });
-      const products = Array.isArray(stored) ? stored : defaultProducts;
+      const store = openProductsStore(event);
+      const stored = store ? await store.get("products", { type:"json" }) : null;
+      const products = Array.isArray(stored) ? stored : readFallbackProducts();
+      const warning = store ? undefined : "Netlify Blobs is not configured; showing temporary products.";
 
-      return json(200, { ok:true, products: products.map(normalizeProduct), updatedAt: Date.now() });
+      return json(200, { ok:true, products: products.map(normalizeProduct), updatedAt: Date.now(), warning });
     }
 
     if(event.httpMethod === "POST"){
@@ -95,6 +130,19 @@ export async function handler(event){
       }
 
       const products = payload.products.map(normalizeProduct);
+      const store = openProductsStore(event);
+
+      if(!store){
+        memoryProducts = products;
+
+        return json(200, {
+          ok:true,
+          products,
+          updatedAt: Date.now(),
+          warning:"Netlify Blobs is not configured; products were saved only temporarily."
+        });
+      }
+
       await store.setJSON("products", products);
 
       return json(200, { ok:true, products, updatedAt: Date.now() });
@@ -105,7 +153,7 @@ export async function handler(event){
     return json(500, {
       ok:false,
       error:error.message || "Products function failed",
-      env: envDiagnostics()
+      env: envDiagnostics(event)
     });
   }
 }

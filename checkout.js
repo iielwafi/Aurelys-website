@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
       empty: "Your cart is empty.",
       emptyButton: "Cart is empty",
       processing: "Processing...",
-      backendAlert: "Stripe server is not running. Start the backend, then try again.",
+      backendAlert: "Stripe checkout is unavailable right now. Please try again in a moment.",
       needHelp: "Need help?",
       support: "Support is ready before you pay.",
       modeDark: "Dark",
@@ -85,7 +85,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
       empty: "Votre panier est vide.",
       emptyButton: "Panier vide",
       processing: "Traitement...",
-      backendAlert: "Le serveur Stripe n'est pas lancé. Démarrez le backend puis réessayez.",
+      backendAlert: "Le paiement Stripe est indisponible pour le moment. Veuillez réessayer dans un instant.",
       needHelp: "Besoin d'aide ?",
       support: "Le support est disponible avant le paiement.",
       modeDark: "Sombre",
@@ -393,7 +393,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
 
       console.log("📦 SEND TO STRIPE:", items);
 
-      let res = await fetch("http://localhost:3000/create-checkout-session",{
+      let res = await fetch("/.netlify/functions/create-checkout-session",{
         method:"POST",
         headers:{
           "Content-Type":"application/json"
@@ -404,6 +404,10 @@ document.addEventListener("DOMContentLoaded", async ()=>{
       let data = await res.json();
 
       console.log("🔥 STRIPE RESPONSE:", data);
+
+      if(!res.ok || !data.ok){
+        throw new Error(data.error || "Checkout request failed");
+      }
 
       if(data.url){
         createPendingOrder(cart, products, currency);
