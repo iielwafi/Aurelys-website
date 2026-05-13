@@ -1,5 +1,7 @@
 // ===== LOAD ENV =====
-require("dotenv").config({ path: "/backend/.env" });
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
+
 
 // ===== IMPORTS =====
 const express = require("express");
@@ -8,6 +10,8 @@ const Stripe = require("stripe");
 
 // ===== INIT =====
 const app = express();
+const port = process.env.PORT || 3000;
+const siteUrl = (process.env.SITE_URL || process.env.CLIENT_URL || "http://127.0.0.1:5500").replace(/\/+$/, "");
 
 // ===== MIDDLEWARE =====
 app.use(cors());
@@ -16,31 +20,37 @@ app.use(express.json());
 // ===== CHECK KEY =====
 
 // ===== STRIPE =====
-const stripe = Stripe("sk_test_51TNgRgIARc1UOzrDpL0xoHwqebydIGvCQCkGH7fu7d8UQd6tDv4dlN71z8aM10n7QvgYVSMif1cifO1G9oWXVdOV00OW16pVnr");
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+const stripe = stripeSecretKey ? Stripe(stripeSecretKey) : null;
 
-// ===== TEST ROUTE =====
-app.get("/", (req,res)=>{
-  res.send("🚀 Backend is running");
+// ===== GET PRODUCTS ROUTE =====
+app.get("/products", (req, res) => {
+  res.json([
+    { id: 1, name: "Sample Product", price: 19.99 }
+  ]);
 });
 
 // ===== CHECKOUT ROUTE =====
 app.post("/create-checkout-session", async (req, res) => {
 
-  try{
+  try {
+    if (!stripe) {
+      return res.status(500).json({ error: "Missing STRIPE_SECRET_KEY" });
+    }
 
     const { items } = req.body;
 
     console.log("📦 RECEIVED ITEMS:", items);
 
     // 🚨 VALIDATION
-    if(!items || !Array.isArray(items) || items.length === 0){
+    if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "No items provided" });
     }
 
     // 🔥 BUILD LINE ITEMS
     const line_items = items.map(item => {
 
-      if(!item.name || !item.price){
+      if (!item.name || !item.price) {
         throw new Error("Invalid item data");
       }
 
@@ -62,8 +72,8 @@ app.post("/create-checkout-session", async (req, res) => {
       line_items,
       mode: "payment",
 
-      success_url: "http://127.0.0.1:5500/success.html",
-      cancel_url: "http://127.0.0.1:5500/checkout.html",
+      success_url: `${siteUrl}/success.html`,
+      cancel_url: `${siteUrl}/checkout.html`,
     });
 
     console.log("✅ SESSION CREATED:", session.id);
@@ -71,7 +81,7 @@ app.post("/create-checkout-session", async (req, res) => {
     // 🔥 SEND URL
     res.json({ url: session.url });
 
-  }catch(err){
+  } catch (err) {
     console.error("❌ STRIPE ERROR:", err.message);
     res.status(500).json({ error: "Payment failed" });
   }
@@ -79,6 +89,6 @@ app.post("/create-checkout-session", async (req, res) => {
 });
 
 // ===== START SERVER =====
-app.listen(3000, ()=>{
-  console.log("🚀 Server running on http://localhost:3000");
+app.listen(port, () => {
+  console.log(`Server running on http://localhost:${port}`);
 });
